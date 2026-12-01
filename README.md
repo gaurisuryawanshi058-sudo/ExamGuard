@@ -43,3 +43,31 @@ TYBSc Computer Science – Academic Project
 
 ## Author
 Gauri Suryawanshi
+
+
+## Project Screenshots
+
+### 1. Home Page
+![Home Page](screenshots/Home%20page.png)
+
+### 2. Features Page
+![Features Page](screenshots/Features%20page.png)
+
+### 3. How It Works Page
+![How It Works](screenshots/How%20it%20works%20page.png)
+
+### 4. Candidate Login
+![Candidate Login](screenshots/Candidate%20Login.png)
+
+### 5. Examiner Login
+![Examiner Login](screenshots/Examiner%20Login.png)
+
+### 6. Examination Page
+![Examination Page](screenshots/Examination%20page.png)
+
+### 7. Candidate Monitoring Page
+![Candidate Monitoring](screenshots/Candidate%20monitoring%20page.png)
+
+### 8. Reports Page
+![Reports Page](screenshots/Reports%20page.png)
+
