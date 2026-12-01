@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ExamGuard | Object Detection Test</title>
+    <link rel="stylesheet" href="css/style.css">
+
+</head>
+
+
+<body class="ai-test-page">
+    <main class="ai-test-panel">
+        <p class="section-tag">DEVELOPER DIAGNOSTICS</p>
+        <h1>Object Detection Test</h1>
+        <p class="ai-test-description">Verify object detection model readiness and camera access.</p>
+        <p id="status" class="ai-test-status" role="status" aria-live="polite">Loading AI...</p>
+
+        <div class="camera-box">
+
+        <video
+            id="camera"
+            autoplay
+            playsinline>
+        </video>
+
+    </div>
+
+
+        <button id="start-camera" type="button">Start Camera</button>
+
+        <p id="results" class="ai-test-results" role="status" aria-live="polite">No objects detected.</p>
+    </main>
+
+
+    <script type="module">
+
+        import {
+            FilesetResolver,
+            ObjectDetector
+        } from
+        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
+
+
+        const video =
+            document.getElementById("camera");
+
+        const status =
+            document.getElementById("status");
+
+        const startButton =
+            document.getElementById("start-camera");
+
+        const results =
+            document.getElementById("results");
+
+
+        let objectDetector = null;
+
+        let cameraStream = null;
+
+        let detectionRunning = false;
+
+
+        // =====================================
+        // INITIALIZE OBJECT DETECTOR
+        // =====================================
+
+        async function initializeObjectDetector() {
+
+            try {
+
+                status.textContent =
+                    "Loading object detection AI...";
+
+
+                const vision =
+                    await FilesetResolver.forVisionTasks(
+                        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
+                    );
+
+
+                objectDetector =
+                    await ObjectDetector.createFromOptions(
+                        vision,
+                        {
+                            baseOptions: {
+                                modelAssetPath:
+                                    "https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/int8/1/efficientdet_lite0.tflite"
+                            },
+
+                            runningMode: "VIDEO",
+
+                            maxResults: 10,
+
+                            scoreThreshold: 0.5
+                        }
+                    );
+
+
+                status.textContent =
+                    "AI loaded successfully!";
+
+
+                console.log(
+                    "Object detector loaded."
+                );
+
+            }
+
+            catch (error) {
+
+                console.error(
+                    "Object detector error:",
+                    error
+                );
+
+                status.textContent =
+                    "AI loading failed. Check Console.";
+
+            }
+
+        }
+
+
+        // =====================================
+        // START CAMERA
+        // =====================================
+
+        startButton.addEventListener(
+            "click",
+            async function () {
+
+                try {
+
+                    cameraStream =
+                        await navigator.mediaDevices.getUserMedia({
+                            video: true,
+                            audio: false
+                        });
+
+
+                    video.srcObject =
+                        cameraStream;
+
+
+                    detectionRunning =
+                        true;
+
+
+                    detectObjects();
+
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Camera error:",
+                        error
+                    );
+
+                    status.textContent =
+                        "Camera error.";
+
+                }
+
+            }
+        );
+
+
+        // =====================================
+        // OBJECT DETECTION
+        // =====================================
+
+        function detectObjects() {
+
+            if (!detectionRunning) {
+                return;
+            }
+
+
+            if (
+                objectDetector &&
+                video.readyState >= 2 &&
+                video.videoWidth > 0 &&
+                video.videoHeight > 0
+            ) {
+
+                try {
+
+                    const currentTime =
+                        performance.now();
+
+
+                    const detectionResult =
+                        objectDetector.detectForVideo(
+                            video,
+                            currentTime
+                        );
+
+
+                    const detections =
+                        detectionResult.detections;
+
+
+                    if (detections.length === 0) {
+
+                        results.textContent =
+                            "No objects detected.";
+
+                    }
+
+                    else {
+
+                        const detectedObjects =
+                            detections.map(
+                                function (detection) {
+
+                                    return (
+                                        detection.categories[0]
+                                            .categoryName
+                                        +
+                                        " (" +
+                                        Math.round(
+                                            detection.categories[0]
+                                                .score * 100
+                                        )
+                                        +
+                                        "%)"
+                                    );
+
+                                }
+                            );
+
+
+                        results.textContent =
+                            "Detected: " +
+                            detectedObjects.join(", ");
+
+                        console.log(
+                            "Detected objects:",
+                            detectedObjects
+                        );
+
+                    }
+
+                }
+
+                catch (error) {
+
+                    console.error(
+                        "Detection error:",
+                        error
+                    );
+
+                }
+
+            }
+
+
+            requestAnimationFrame(
+                detectObjects
+            );
+
+        }
+
+
+        // =====================================
+        // LOAD AI
+        // =====================================
+
+        initializeObjectDetector();
+
+    </script>
+
+</body>
+
+</html>

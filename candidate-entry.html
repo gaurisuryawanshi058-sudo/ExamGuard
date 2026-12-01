@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamGuard | Candidate Entry</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="auth-body">
+    <nav class="navbar">
+        <a class="logo" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v5.6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ExamGuard</span></a>
+        <a class="auth-home-link" href="index.html">Back to home</a>
+    </nav>
+
+    <main class="auth-page candidate-entry-page">
+        <section class="auth-intro">
+            <p class="section-tag">CANDIDATE CHECK-IN</p>
+            <h1>Enter your exam securely.</h1>
+            <p>Use the details provided by your institution. No candidate account or password is required.</p>
+        </section>
+
+        <section class="auth-card" aria-label="Candidate entry form">
+            <div class="auth-card-heading">
+                <p class="auth-eyebrow">CANDIDATE ENTRY</p>
+                <h2>Identify yourself</h2>
+                <p>Your information is stored for this examination session.</p>
+            </div>
+
+            <form id="candidate-entry-form">
+                <div class="form-field">
+                    <label for="candidate-name">Candidate name</label>
+                    <input id="candidate-name" type="text" autocomplete="name" placeholder="Enter your full name" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="candidate-email">Email address</label>
+                    <input id="candidate-email" type="email" autocomplete="email" placeholder="Enter your email address" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="candidate-exam-id">Exam ID</label>
+                    <input id="candidate-exam-id" type="text" autocomplete="off" placeholder="Enter the examination code" required>
+                </div>
+
+                <button class="auth-submit" type="submit">Enter Examination</button>
+                <p class="form-message" id="candidate-entry-message" role="status" aria-live="polite"></p>
+            </form>
+
+            <p class="auth-note">Your Examiner controls when the examination becomes available.</p>
+        </section>
+    </main>
+
+    <footer class="footer app-footer">
+        <div class="footer-logo">ExamGuard</div>
+        <p>AI-assisted examination monitoring system.</p>
+        <p>&copy; 2026 ExamGuard. All rights reserved.</p>
+    </footer>
+
+    <script src="js/exam-state.js"></script>
+    <script src="js/candidate-entry.js"></script>
+</body>
+
+</html>

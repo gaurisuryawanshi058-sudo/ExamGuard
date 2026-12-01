@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamGuard | Examiner Camera Control</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/exam-state.js"></script>
+</head>
+
+<body data-required-role="examiner">
+    <nav class="navbar" aria-label="Examiner navigation">
+        <a class="logo" href="examiner.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v5.6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ExamGuard</span></a>
+        <ul class="nav-links">
+            <li><a href="examiner.html" aria-current="page">Dashboard</a></li>
+            <li><a href="#monitoring-controls">Camera Control</a></li>
+            <li><a href="reports.html">Reports</a></li>
+            <li><a href="auth.html?logout=1&amp;return=home">Sign Out</a></li>
+        </ul>
+    </nav>
+
+    <main class="monitoring-page">
+        <div class="monitoring-header">
+            <div>
+                <p class="section-tag">EXAMINER CONTROL ROOM</p>
+                <h1>Candidate Camera Control</h1>
+                <p>Configure examination settings and manage candidate monitoring.</p>
+            </div>
+        </div>
+
+        <div class="monitoring-dashboard examiner-dashboard">
+            <section class="camera-section" id="monitoring-controls">
+                <div class="panel-header">
+                    <h2>Candidate Monitoring</h2>
+                    <span id="camera-status" role="status" aria-live="polite">Camera Offline</span>
+                </div>
+                <div class="examiner-controls-panel">
+                    <p id="examiner-monitoring-message" role="status" aria-live="polite">Candidate camera is currently unavailable.</p>
+                    <div class="camera-controls">
+                        <button id="start-camera" type="button">Start Monitoring</button>
+                        <button id="stop-camera" type="button" disabled>Stop Monitoring</button>
+                    </div>
+                </div>
+                <form class="examiner-duration-form" id="duration-form">
+                    <div class="examiner-setting-grid">
+                        <div class="examiner-setting-field">
+                            <label for="exam-duration">Exam duration</label>
+                            <div class="duration-presets" aria-label="Duration presets">
+                                <button type="button" data-duration="15">15 min</button>
+                                <button type="button" data-duration="30">30 min</button>
+                                <button type="button" data-duration="60">60 min</button>
+                                <button type="button" data-duration="90">90 min</button>
+                            </div>
+                            <div class="duration-input-row">
+                                <input id="exam-duration" type="number" min="1" max="240" value="60" required>
+                                <span>minutes</span>
+                            </div>
+                        </div>
+                        <div class="examiner-setting-field">
+                            <label for="exam-code">Examination code</label>
+                            <input class="exam-code-input" id="exam-code" type="text" autocomplete="off" placeholder="Set an exam code" required>
+                        </div>
+                    </div>
+                    <div class="examiner-settings-footer">
+                        <p id="duration-message">Candidate limit: 60 minutes</p>
+                        <button type="submit">Save settings</button>
+                    </div>
+                </form>
+                <div class="examiner-hidden-media" aria-hidden="true">
+                    <video id="camera" autoplay playsinline></video>
+                    <canvas id="face-overlay"></canvas>
+                    <span id="camera-message">Candidate camera is controlled remotely.</span>
+                    <span id="exam-timer">00:00:00</span>
+                </div>
+            </section>
+
+        </div>
+
+        <section class="monitoring-status examiner-session-panel">
+            <div class="panel-header">
+                <h2>Examination session</h2>
+                <strong id="exam-session-status">Draft</strong>
+            </div>
+            <p id="exam-session-message" role="status" aria-live="polite">Set the duration and exam code, then start monitoring when the candidate is ready.</p>
+        </section>
+
+        <section class="monitoring-status">
+            <h2>Monitoring Status</h2>
+            <div class="status-grid">
+                <div class="status-card"><span>Candidate camera</span><strong id="camera-status-card">Offline</strong></div>
+                <div class="status-card"><span>Monitoring</span><strong id="detection-status">Unavailable</strong></div>
+                <div class="status-card"><span>Alerts</span><strong id="total-alerts">0</strong></div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer app-footer">
+        <div class="footer-logo">ExamGuard</div>
+        <p>AI-assisted examination monitoring system.</p>
+        <p>&copy; 2026 ExamGuard. All rights reserved.</p>
+    </footer>
+
+    <script>
+        const durationForm = document.getElementById('duration-form');
+        const durationInput = document.getElementById('exam-duration');
+        const examCodeInput = document.getElementById('exam-code');
+        const durationMessage = document.getElementById('duration-message');
+        const sessionStatus = document.getElementById('exam-session-status');
+        const sessionMessage = document.getElementById('exam-session-message');
+        const monitoringMessage = document.getElementById('examiner-monitoring-message');
+        const cameraStatus = document.getElementById('camera-status');
+        const cameraStatusCard = document.getElementById('camera-status-card');
+        const detectionStatus = document.getElementById('detection-status');
+        const examinerAlertCount = document.getElementById('total-alerts');
+        const startMonitoring = document.getElementById('start-camera');
+        const stopMonitoring = document.getElementById('stop-camera');
+        const state = window.ExamGuard;
+        const savedDuration = localStorage.getItem('examGuardDurationMinutes');
+        examCodeInput.value = state.getState().examCode;
+
+        function renderSession() {
+            const examState = state.getState();
+            const labels = {
+                draft: 'Draft',
+                ready: 'Ready',
+                running: 'Running',
+                ended: 'Ended'
+            };
+            const monitoringActive = examState.status === 'running' && examState.monitoring;
+            const cameraConnected = monitoringActive && examState.cameraEnabled;
+            sessionStatus.textContent = labels[examState.status] || 'Draft';
+            sessionMessage.textContent = monitoringActive
+                ? cameraConnected
+                    ? 'Candidate camera is connected and monitoring is active.'
+                    : 'Monitoring is enabled and waiting for the candidate camera.'
+                : examState.status === 'ended'
+                    ? 'Monitoring has stopped. Review the report or prepare another session.'
+                    : 'Set the duration and exam code, then start monitoring when the candidate is ready.';
+            cameraStatus.textContent = cameraConnected
+                ? 'Camera Connected'
+                : monitoringActive
+                    ? 'Waiting for Candidate'
+                    : 'Camera Offline';
+            cameraStatus.classList.toggle('status-connected', cameraConnected);
+            cameraStatus.classList.toggle('status-pending', monitoringActive && !cameraConnected);
+            cameraStatusCard.textContent = cameraConnected
+                ? 'Connected'
+                : monitoringActive
+                    ? 'Waiting'
+                    : 'Offline';
+            detectionStatus.textContent = cameraConnected
+                ? 'Active'
+                : monitoringActive
+                    ? 'Waiting for Camera'
+                    : 'Unavailable';
+            monitoringMessage.textContent = cameraConnected
+                ? 'Candidate monitoring is active.'
+                : 'Candidate camera is currently unavailable.';
+            try {
+                const alerts = JSON.parse(localStorage.getItem('examGuardAlerts') || '[]');
+                examinerAlertCount.textContent = alerts.length;
+            } catch (error) {
+                examinerAlertCount.textContent = '0';
+            }
+            startMonitoring.disabled = monitoringActive;
+            stopMonitoring.disabled = !monitoringActive;
+        }
+
+        if (savedDuration) {
+            durationInput.value = savedDuration;
+            durationMessage.textContent = `Candidate limit: ${savedDuration} minutes`;
+        }
+
+        document.querySelectorAll('[data-duration]').forEach((button) => {
+            button.addEventListener('click', () => {
+                durationInput.value = button.dataset.duration;
+            });
+        });
+
+        durationForm.addEventListener('submit', (event) => {
+            event.preventDefault();
+            const minutes = Number(durationInput.value);
+            const examCode = examCodeInput.value.trim().toUpperCase();
+            localStorage.setItem('examGuardDurationMinutes', minutes);
+            examCodeInput.value = examCode;
+            state.saveState({ durationMinutes: minutes, examCode, status: 'ready', endedAt: null });
+            durationMessage.textContent = `Candidate limit: ${minutes} minutes`;
+            renderSession();
+        });
+
+        window.addEventListener('examguardstatechange', renderSession);
+        window.addEventListener('storage', (event) => {
+            if (event.key === 'examGuardState' || event.key === 'examGuardAlerts') {
+                renderSession();
+            }
+        });
+        renderSession();
+    </script>
+    <script type="module" src="js/monitoring.js"></script>
+</body>
+
+</html>

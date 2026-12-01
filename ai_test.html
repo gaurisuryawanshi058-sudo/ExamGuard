@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ExamGuard AI Test</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body class="ai-test-page">
+    <main class="ai-test-panel">
+        <p class="section-tag">DEVELOPER DIAGNOSTICS</p>
+        <h1>Face Detection Test</h1>
+        <p class="ai-test-description">Verify face detection model readiness.</p>
+        <p id="status" class="ai-test-status" role="status" aria-live="polite">Loading AI...</p>
+    </main>
+
+    <script type="module">
+
+        import {
+            FaceDetector,
+            FilesetResolver
+        } from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/vision_bundle.mjs";
+
+        async function loadAI() {
+
+            try {
+
+                const vision =
+                    await FilesetResolver.forVisionTasks(
+                        "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision/wasm"
+                    );
+
+                const detector =
+                    await FaceDetector.createFromOptions(
+                        vision,
+                        {
+                            baseOptions: {
+                                modelAssetPath:
+                                    "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite"
+                            },
+
+                            runningMode: "VIDEO",
+
+                            minDetectionConfidence: 0.5
+                        }
+                    );
+
+                document.getElementById("status").textContent =
+                    "AI loaded successfully!";
+
+                console.log(
+                    "ExamGuard Face Detection AI is ready.",
+                    detector
+                );
+
+            } catch (error) {
+
+                document.getElementById("status").textContent =
+                    "AI failed to load. Check Console.";
+
+                console.error("AI Error:", error);
+            }
+        }
+
+        loadAI();
+
+    </script>
+
+</body>
+
+</html>

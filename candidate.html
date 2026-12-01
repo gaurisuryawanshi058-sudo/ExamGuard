@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ExamGuard | Candidate Exam</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="js/exam-state.js"></script>
+</head>
+
+<body class="candidate-body" data-required-role="candidate">
+    <nav class="navbar" aria-label="Candidate navigation">
+        <a class="logo" href="index.html"><svg class="brand-mark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 20 6v5.6c0 5-3.4 8.4-8 10-4.6-1.6-8-5-8-10V6l8-3.5Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.5 12 2.2 2.2 4.8-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>ExamGuard</span></a>
+        <div class="candidate-nav-status">
+            <span class="candidate-badge">CANDIDATE SESSION</span>
+            <a href="auth.html?logout=1&amp;return=home">Sign Out</a>
+        </div>
+    </nav>
+
+    <main class="candidate-page">
+        <section class="candidate-header">
+            <div>
+                <p class="section-tag">SECURE EXAM ROOM</p>
+                <h1>Candidate exam check-in</h1>
+                <p>Check your camera and exam status before you begin.</p>
+                <p class="candidate-identity" id="candidate-identity">Candidate session</p>
+            </div>
+            <div class="candidate-exam-status">
+                <span>EXAM STATUS</span>
+                <strong id="candidate-exam-status">Waiting for Examiner</strong>
+            </div>
+            <div class="exam-timer">
+                <span>EXAM TIME</span>
+                <strong id="exam-timer">00:00:00</strong>
+            </div>
+        </section>
+
+        <section class="candidate-camera-panel">
+            <div class="panel-header">
+                <h2>Camera Check</h2>
+                <span id="camera-status" role="status" aria-live="polite">Camera Offline</span>
+            </div>
+            <div class="candidate-camera-container">
+                <video id="camera" autoplay playsinline></video>
+                <canvas id="face-overlay"></canvas>
+                <div id="camera-message" role="status" aria-live="polite">Allow camera access to check your position before entering.</div>
+            </div>
+            <div class="candidate-controls">
+                <button id="start-camera" class="candidate-start-button">Start Exam</button>
+            </div>
+            <p class="candidate-status" id="candidate-status" role="status" aria-live="polite">Your camera permission is required to begin.</p>
+            <p class="candidate-duration" id="candidate-duration">Exam duration: 60 minutes</p>
+        </section>
+    </main>
+
+    <footer class="footer app-footer">
+        <div class="footer-logo">ExamGuard</div>
+        <p>AI-assisted examination monitoring system.</p>
+        <p>&copy; 2026 ExamGuard. All rights reserved.</p>
+    </footer>
+
+    <span id="camera-status-card" hidden>Offline</span>
+    <span id="detection-status" hidden>Not Started</span>
+
+    <script src="js/candidate.js"></script>
+    <script type="module" src="js/monitoring.js"></script>
+</body>
+
+</html>

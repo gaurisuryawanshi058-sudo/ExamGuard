@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>ExamGuard | Monitoring</title>
+
+    <link rel="stylesheet" href="css/style.css">
+    <script>
+        window.location.replace("candidate.html");
+    </script>
+
+</head>
+
+
+<body>
+
+    <!-- Navigation -->
+
+    <nav class="navbar">
+
+        <div class="logo">ExamGuard</div>
+
+        <ul>
+
+            <li>
+                <a href="index.html">Home</a>
+            </li>
+
+            <li>
+                <a href="monitoring.html">Monitoring</a>
+            </li>
+
+            <li>
+                <a href="reports.html">Reports</a>
+            </li>
+
+        </ul>
+
+    </nav>
+
+
+    <!-- Monitoring Dashboard -->
+
+    <main class="monitoring-page">
+
+       <div class="monitoring-header">
+
+    <div>
+
+        <h1>
+            Exam Monitoring
+        </h1>
+
+        <p>
+            Monitor the examination environment
+            and review detected events.
+        </p>
+
+    </div>
+
+    <div class="exam-timer">
+
+        <span>
+            EXAM TIME
+        </span>
+
+        <strong id="exam-timer">
+            00:00:00
+        </strong>
+
+    </div>
+
+</div>
+
+
+        <div class="monitoring-dashboard">
+
+
+            <!-- Camera Section -->
+
+            <section class="camera-section">
+
+                <div class="panel-header">
+
+                    <h2>Live Camera</h2>
+
+                    <span id="camera-status">
+                        Camera Offline
+                    </span>
+
+                </div>
+
+
+                <div class="camera-container">
+                    <video id="camera" autoplay playsinline></video>
+
+                    <canvas id="face-overlay"></canvas>
+
+                    <div id="camera-message">
+                       Camera preview will appear here.
+                     </div>
+                </div> 
+
+
+               <div class="camera-controls">
+
+                   <button id="start-camera">
+                        Start Camera
+                  </button>
+
+                 <button id="stop-camera">
+                       Stop Camera
+                 </button>
+
+    </div>
+
+            </section>
+
+
+            <!-- Alerts Section -->
+
+            <section class="alerts-section">
+
+                <div class="panel-header">
+
+                    <h2>Alerts</h2>
+
+                    <span id="alert-count">
+                        0
+                    </span>
+
+                </div>
+
+
+                <div id="alerts-container">
+
+                    <div class="no-alerts">
+                        No alerts detected.
+                    </div>
+
+                </div>
+
+            </section>
+
+
+        </div>
+
+
+        <!-- Monitoring Status -->
+
+        <section class="monitoring-status">
+
+            <h2>
+                System Status
+            </h2>
+
+            <div class="status-grid">
+
+                <div class="status-card">
+
+                    <span>Camera</span>
+
+                    <strong id="camera-status-card">
+                        Offline
+                    </strong>
+
+                </div>
+
+
+                <div class="status-card">
+
+                    <span>Detection</span>
+
+                    <strong id="detection-status">
+                        Not Started
+                    </strong>
+
+                </div>
+
+
+                <div class="status-card">
+
+                    <span>Alerts</span>
+
+                    <strong id="total-alerts">
+                        0
+                    </strong>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- Footer -->
+
+    <footer class="footer">
+
+        <div class="footer-logo">ExamGuard</div>
+
+        <p>
+            AI-assisted examination monitoring system.
+        </p>
+
+        <p>
+            &copy; 2026 ExamGuard. All rights reserved.
+        </p>
+
+    </footer>
+
+
+    <script type="module" src="js/monitoring.js"></script>
+
+</body>
+
+</html>
